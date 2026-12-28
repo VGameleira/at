@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scarfSettings": {
+    "enabled": false
+  },
   "license": "MIT",
   "exports": {
     "./data": "./.adonisjs/client/data.d.ts",
@@ -13,9 +19,17 @@
     "build": "node ace build",
     "dev": "node ace serve --hmr",
     "test": "node ace test",
+    "test:unit": "node ace test unit",
+    "test:functional": "node ace test functional",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "migrate": "node ace migration:run",
+    "migrate:rollback": "node ace migration:rollback",
+    "migrate:status": "node ace migration:status",
+    "seed": "node ace db:seed",
+    "create:admin": "node ace create:admin"
   },
   "imports": {
     "#controllers/*": "./app/controllers/*.js",
@@ -31,6 +45,7 @@
     "#validators/*": "./app/validators/*.js",
     "#providers/*": "./providers/*.js",
     "#policies/*": "./app/policies/*.js",
+    "#openapi/*": "./app/openapi/*.js",
     "#abilities/*": "./app/abilities/*.js",
     "#database/*": "./database/*.js",
     "#tests/*": "./tests/*.js",
@@ -59,7 +74,9 @@
     "@adonisjs/auth": "^10.1.0",
     "@adonisjs/core": "^7.5.2",
     "@adonisjs/cors": "^3.0.0",
+    "@adonisjs/limiter": "^3.1.0",
     "@adonisjs/lucid": "^22.4.2",
+    "@adonisjs/mail": "^10.4.1",
     "@adonisjs/session": "^8.1.0",
     "@adonisjs/shield": "^9.0.0",
     "@japa/api-client": "^3.2.1",
@@ -67,7 +84,8 @@
     "@vinejs/vine": "^4.4.0",
     "better-sqlite3": "^13.0.3",
     "luxon": "^3.7.2",
-    "reflect-metadata": "^0.2.2"
+    "reflect-metadata": "^0.2.2",
+    "swagger-ui-dist": "^5.36.0"
   },
   "hotHook": {
     "boundaries": [
@@ -79,7 +97,8 @@
     "@swc/core": true,
     "better-sqlite3": true,
     "esbuild": true,
-    "fsevents": true
+    "fsevents": true,
+    "@scarf/scarf": false
   },
   "prettier": "@adonisjs/prettier-config"
 }

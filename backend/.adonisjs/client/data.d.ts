@@ -5,9 +5,34 @@
 
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
+import type ClientTransformer from '#transformers/client_transformer'
+import type OrderItemTransformer from '#transformers/order_item_transformer'
+import type OrderStatusHistoryTransformer from '#transformers/order_status_history_transformer'
+import type OrderTransformer from '#transformers/order_transformer'
+import type ProductTransformer from '#transformers/product_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 
 export namespace Data {
+  export type Client = InferData<ClientTransformer>
+  export namespace Client {
+    export type Variants = InferVariants<ClientTransformer>
+  }
+  export type OrderItem = InferData<OrderItemTransformer>
+  export namespace OrderItem {
+    export type Variants = InferVariants<OrderItemTransformer>
+  }
+  export type OrderStatusHistory = InferData<OrderStatusHistoryTransformer>
+  export namespace OrderStatusHistory {
+    export type Variants = InferVariants<OrderStatusHistoryTransformer>
+  }
+  export type Order = InferData<OrderTransformer>
+  export namespace Order {
+    export type Variants = InferVariants<OrderTransformer>
+  }
+  export type Product = InferData<ProductTransformer>
+  export namespace Product {
+    export type Variants = InferVariants<ProductTransformer>
+  }
   export type User = InferData<UserTransformer>
   export namespace User {
     export type Variants = InferVariants<UserTransformer>
