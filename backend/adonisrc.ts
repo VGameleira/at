@@ -28,6 +28,7 @@ export default defineConfig({
     () => import('@adonisjs/core/commands'),
     () => import('@adonisjs/lucid/commands'),
     () => import('@adonisjs/session/commands'),
+    () => import('@adonisjs/mail/commands'),
   ],
 
   /*
@@ -52,6 +53,8 @@ export default defineConfig({
     () => import('@adonisjs/lucid/database_provider'),
     () => import('@adonisjs/cors/cors_provider'),
     () => import('@adonisjs/auth/auth_provider'),
+    () => import('@adonisjs/limiter/limiter_provider'),
+    () => import('@adonisjs/mail/mail_provider'),
     () => import('#providers/api_provider'),
   ],
 
@@ -64,9 +67,15 @@ export default defineConfig({
   |
   */
   preloads: [
+    /**
+     * "start/kernel" is loaded by "start/routes". Listing it here as well makes
+     * both graphs evaluate concurrently, and Node.js 24 may then run the routes
+     * before the kernel is initialized.
+     */
     () => import('#start/routes'),
-    () => import('#start/kernel'),
     () => import('#start/validator'),
+    () => import('#start/datetime'),
+    () => import('#start/events'),
   ],
 
   /*

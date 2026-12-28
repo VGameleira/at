@@ -1,5 +1,9 @@
 import { HttpContext } from '@adonisjs/core/http'
 import { BaseSerializer } from '@adonisjs/core/transformers'
+import type {
+  PaginatorContract,
+  UnpackAsTopLevelPaginator,
+} from '@adonisjs/core/types/transformers'
 import { type SimplePaginatorMetaKeys } from '@adonisjs/lucid/types/querybuilder'
 
 /**
@@ -58,6 +62,33 @@ const serialize = Object.assign(
  */
 HttpContext.instanceProperty('serialize', serialize)
 
+type SerializePage = <Page extends PaginatorContract<any, any, any>>(
+  page: Page
+) => ReturnType<typeof serializePage<Page>>
+
+/**
+ * Serializes a listing as { data, meta }
+ */
+async function serializePage<Page extends PaginatorContract<any, any, any>>(
+  this: HttpContext,
+  page: Page
+) {
+  const { data, metadata } = await serializer.serialize(page, this.containerResolver)
+  const { total, perPage, currentPage, lastPage } = metadata
+
+  return {
+    data: data as UnpackAsTopLevelPaginator<Page, 'data', SimplePaginatorMetaKeys>['data'],
+    meta: {
+      total: Number(total),
+      perPage: Number(perPage),
+      currentPage: Number(currentPage),
+      lastPage: Number(lastPage),
+    },
+  }
+}
+
+HttpContext.instanceProperty('serializePage', serializePage as SerializePage)
+
 /**
  * Module augmentation to add the serialize method to HttpContext.
  * This allows controllers to use ctx.serialize() for consistent API responses.
@@ -65,5 +96,6 @@ HttpContext.instanceProperty('serialize', serialize)
 declare module '@adonisjs/core/http' {
   export interface HttpContext {
     serialize: typeof serialize
+    serializePage: SerializePage
   }
 }

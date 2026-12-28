@@ -6,6 +6,8 @@
 
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
+import type { OrderStatus } from '#services/order_status'
+import type { UserRole } from '#policies/permissions'
 
 export class AuthAccessTokenSchema extends BaseModel {
   static $columns = ['abilities', 'createdAt', 'expiresAt', 'hash', 'id', 'lastUsedAt', 'name', 'tokenableId', 'type', 'updatedAt'] as const
@@ -33,10 +35,14 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class ClientSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'name', 'phone', 'updatedAt'] as const
+  static $columns = ['archivedAt', 'createdAt', 'email', 'id', 'name', 'phone', 'updatedAt'] as const
   $columns = ClientSchema.$columns
+  @column.dateTime()
+  declare archivedAt: DateTime | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare email: string | null
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -48,7 +54,7 @@ export class ClientSchema extends BaseModel {
 }
 
 export class OrderItemSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'orderId', 'productId', 'quantity', 'total', 'unitPrice', 'updatedAt'] as const
+  static $columns = ['createdAt', 'id', 'orderId', 'productId', 'productName', 'quantity', 'totalCents', 'unitPriceCents', 'updatedAt'] as const
   $columns = OrderItemSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -59,17 +65,38 @@ export class OrderItemSchema extends BaseModel {
   @column()
   declare productId: number
   @column()
+  declare productName: string
+  @column()
   declare quantity: number
   @column()
-  declare total: number
+  declare totalCents: number
   @column()
-  declare unitPrice: number
+  declare unitPriceCents: number
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
 
+export class OrderStatusHistorySchema extends BaseModel {
+  static $columns = ['createdAt', 'fromStatus', 'id', 'note', 'orderId', 'toStatus', 'userId'] as const
+  $columns = OrderStatusHistorySchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare fromStatus: OrderStatus | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare note: string | null
+  @column()
+  declare orderId: number
+  @column()
+  declare toStatus: OrderStatus
+  @column()
+  declare userId: number | null
+}
+
 export class OrderSchema extends BaseModel {
-  static $columns = ['clientId', 'createdAt', 'id', 'status', 'total', 'updatedAt'] as const
+  static $columns = ['clientId', 'createdAt', 'id', 'status', 'totalCents', 'updatedAt'] as const
   $columns = OrderSchema.$columns
   @column()
   declare clientId: number
@@ -78,18 +105,37 @@ export class OrderSchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
   @column()
-  declare status: string
+  declare status: OrderStatus
   @column()
-  declare total: number
+  declare totalCents: number
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
 
-export class ProductSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'isActive', 'name', 'price', 'updatedAt'] as const
-  $columns = ProductSchema.$columns
+export class PasswordResetTokenSchema extends BaseModel {
+  static $columns = ['createdAt', 'expiresAt', 'id', 'tokenHash', 'userId'] as const
+  $columns = PasswordResetTokenSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare tokenHash: string
+  @column()
+  declare userId: number
+}
+
+export class ProductSchema extends BaseModel {
+  static $columns = ['archivedAt', 'createdAt', 'description', 'id', 'isActive', 'name', 'priceCents', 'updatedAt'] as const
+  $columns = ProductSchema.$columns
+  @column.dateTime()
+  declare archivedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare description: string | null
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -97,13 +143,13 @@ export class ProductSchema extends BaseModel {
   @column()
   declare name: string
   @column()
-  declare price: number
+  declare priceCents: number
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -113,8 +159,12 @@ export class UserSchema extends BaseModel {
   declare fullName: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare isActive: boolean
   @column({ serializeAs: null })
   declare password: string
+  @column()
+  declare role: UserRole
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

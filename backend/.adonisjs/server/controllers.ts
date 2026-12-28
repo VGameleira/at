@@ -6,8 +6,14 @@
 export const controllers = {
   AccessTokens: () => import('#controllers/access_tokens_controller'),
   Clients: () => import('#controllers/clients_controller'),
+  Dashboard: () => import('#controllers/dashboard_controller'),
+  Docs: () => import('#controllers/docs_controller'),
+  Health: () => import('#controllers/health_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Orders: () => import('#controllers/orders_controller'),
+  PasswordResets: () => import('#controllers/password_resets_controller'),
   Products: () => import('#controllers/products_controller'),
   Profile: () => import('#controllers/profile_controller'),
+  Sessions: () => import('#controllers/sessions_controller'),
+  Users: () => import('#controllers/users_controller'),
 }

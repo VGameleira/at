@@ -1,5 +1,20 @@
+import { mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
+
+/**
+ * Tests always use their own file, no matter what the environment says, so
+ * that running them can never touch development data.
+ *
+ * DB_DATABASE accepts an absolute path or a path relative to "tmp".
+ */
+const filename = resolve(
+  app.tmpPath(),
+  app.inTest ? 'test.sqlite3' : env.get('DB_DATABASE', 'db.sqlite3')
+)
+mkdirSync(dirname(filename), { recursive: true })
 
 const dbConfig = defineConfig({
   /**
@@ -15,7 +30,7 @@ const dbConfig = defineConfig({
       client: 'better-sqlite3',
 
       connection: {
-        filename: app.tmpPath('db.sqlite3'),
+        filename,
       },
 
       /**
@@ -37,9 +52,10 @@ const dbConfig = defineConfig({
 
       schemaGeneration: {
         /**
-         * Enable schema generation from Lucid models.
+         * Regenerates "database/schema.ts" after migrations. Only makes sense
+         * while developing, as the build output has no TypeScript sources.
          */
-        enabled: true,
+        enabled: app.inDev,
 
         /**
          * Custom schema rules file paths.

@@ -14,6 +14,12 @@ export const appUrl = env.get('APP_URL')
  */
 export const http = defineConfig({
   /**
+   * Addresses of the reverse proxies allowed to set "X-Forwarded-For". The
+   * client IP is used by the rate limiter, so only trust proxies you control.
+   */
+  trustProxy: env.get('TRUST_PROXY', 'loopback'),
+
+  /**
    * Generate a unique request id for each incoming request.
    * Useful to correlate logs and debug a request flow.
    */

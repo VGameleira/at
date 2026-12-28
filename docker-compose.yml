@@ -1,0 +1,27 @@
+# Runs the API in production mode, with the database in a named volume.
+# Variables come from the shell or from a ".env" file next to this one.
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - '${PORT:-3333}:3333'
+    environment:
+      APP_KEY: ${APP_KEY:?Define APP_KEY with a random value of at least 32 characters}
+      APP_URL: ${APP_URL:-http://localhost:3333}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      SIGNUP_ENABLED: ${SIGNUP_ENABLED:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-AT}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes:
+      - backend-data:/data
+
+volumes:
+  backend-data:
