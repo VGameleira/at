@@ -1,21 +1,50 @@
 <section class="clients-panel">
   <div class="card form-card">
-    <h2>Novo cliente</h2>
+    <h2>{{ editingClientId !== null ? 'Editar cliente' : 'Novo cliente' }}</h2>
 
     <form class="client-form" (ngSubmit)="submitClient()">
       <label>
         <span>Nome</span>
-        <input type="text" [(ngModel)]="newClient.name" name="name" placeholder="Ex.: João da Silva" />
+        <input
+          type="text"
+          [(ngModel)]="newClient.name"
+          name="name"
+          placeholder="Ex.: João da Silva"
+        />
       </label>
 
       <label>
         <span>Telefone</span>
-        <input type="text" [(ngModel)]="newClient.phone" name="phone" placeholder="Ex.: 11999999999" />
+        <input
+          type="text"
+          [(ngModel)]="newClient.phone"
+          name="phone"
+          placeholder="Ex.: 11999999999"
+        />
+      </label>
+
+      <label>
+        <span>Email (opcional)</span>
+        <input
+          type="email"
+          [(ngModel)]="newClient.email"
+          name="email"
+          placeholder="Ex.: joao@exemplo.com"
+        />
       </label>
 
       <div class="action-row">
-        <button type="submit">{{ editingClientId !== null ? 'Salvar cliente' : 'Cadastrar' }}</button>
-        <button type="button" class="secondary" *ngIf="editingClientId !== null" (click)="cancelEditClient()">Cancelar</button>
+        <button type="submit" [disabled]="saving()">
+          {{ editingClientId !== null ? 'Salvar cliente' : 'Cadastrar' }}
+        </button>
+        <button
+          type="button"
+          class="secondary"
+          *ngIf="editingClientId !== null"
+          (click)="cancelEditClient()"
+        >
+          Cancelar
+        </button>
       </div>
     </form>
 
@@ -25,8 +54,19 @@
   <div class="card list-card">
     <div class="list-header">
       <h2>Clientes</h2>
-      <span>{{ clients().length }} registros</span>
+      <span>{{ meta().total }} registros</span>
     </div>
+
+    <form class="search" role="search" (ngSubmit)="loadClients()">
+      <input
+        type="search"
+        [(ngModel)]="search"
+        name="search"
+        placeholder="Nome, email ou telefone"
+        aria-label="Nome, email ou telefone"
+      />
+      <button type="submit" [disabled]="loading()">Buscar</button>
+    </form>
 
     <div *ngIf="loading()" class="empty-state">Carregando clientes...</div>
 
@@ -34,14 +74,24 @@
       <li *ngFor="let client of clients()">
         <div class="client-info">
           <strong>{{ client.name }}</strong>
-          <small>{{ client.phone }}</small>
+          <small>{{ client.phone }}{{ client.email ? ' · ' + client.email : '' }}</small>
         </div>
         <button type="button" class="mini" (click)="startEditClient(client)">Editar</button>
+        <button
+          type="button"
+          class="mini secondary"
+          *ngIf="auth.isAdmin()"
+          (click)="archiveClient(client)"
+        >
+          Arquivar
+        </button>
       </li>
     </ul>
 
     <div class="empty-state" *ngIf="!loading() && clients().length === 0">
-      Nenhum cliente cadastrado.
+      Nenhum cliente encontrado.
     </div>
+
+    <app-pagination [meta]="meta()" [disabled]="loading()" (pageChange)="loadClients($event)" />
   </div>
 </section>

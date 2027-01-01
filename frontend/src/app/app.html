@@ -6,11 +6,21 @@
         <h1>{{ title() }}</h1>
       </div>
 
-      <nav class="nav" aria-label="Navegação principal">
-        <a routerLink="/clients" routerLinkActive="active">Clientes</a>
-        <a routerLink="/products" routerLinkActive="active">Produtos</a>
-        <a routerLink="/orders" routerLinkActive="active">Pedidos</a>
-      </nav>
+      @if (auth.user(); as user) {
+        <nav class="nav" aria-label="Navegação principal">
+          <a routerLink="/clients" routerLinkActive="active">Clientes</a>
+          <a routerLink="/products" routerLinkActive="active">Produtos</a>
+          <a routerLink="/orders" routerLinkActive="active">Pedidos</a>
+        </nav>
+
+        <div class="account">
+          <span>
+            {{ user.fullName || user.email }}
+            <small>{{ auth.isAdmin() ? 'Administrador' : 'Operador' }}</small>
+          </span>
+          <button type="button" (click)="logout()">Sair</button>
+        </div>
+      }
     </header>
 
     <router-outlet></router-outlet>

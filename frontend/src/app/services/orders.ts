@@ -1,52 +1,30 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { Product } from './products';
-
-export interface OrderItemPayload {
-  productId: number;
-  quantity: number;
-}
-
-export interface OrderItem {
-  id?: number;
-  productId: number;
-  quantity: number;
-  unitPrice?: number;
-  total?: number;
-  product?: Product;
-}
-
-export interface Order {
-  id?: number;
-  clientId: number;
-  status: 'pending' | 'preparing' | 'ready' | 'finished' | 'cancelled';
-  total: number;
-  items: OrderItem[];
-  client?: {
-    id?: number;
-    name: string;
-    phone: string;
-  };
-}
+import { Observable, map } from 'rxjs';
+import { API_URL, ApiResponse, Page } from '../models/api';
+import { Order, OrderItemPayload, OrderStatus } from '../models/order';
 
 @Injectable({
   providedIn: 'root',
 })
 export class OrdersService {
-  private readonly apiUrl = 'http://localhost:3333/api/v1/orders';
+  private readonly apiUrl = `${API_URL}/orders`;
 
   constructor(private readonly http: HttpClient) {}
 
-  getOrders(): Observable<Order[]> {
-    return this.http.get<Order[]>(this.apiUrl);
+  getOrders(
+    params: { page?: number; limit?: number; search?: string; status?: OrderStatus } = {},
+  ): Observable<Page<Order>> {
+    return this.http.get<Page<Order>>(this.apiUrl, { params });
   }
 
   createOrder(payload: { clientId: number; items: OrderItemPayload[] }): Observable<Order> {
-    return this.http.post<Order>(this.apiUrl, payload);
+    return this.http.post<ApiResponse<Order>>(this.apiUrl, payload).pipe(map(({ data }) => data));
   }
 
-  updateStatus(id: number, status: Order['status']): Observable<Order> {
-    return this.http.patch<Order>(`${this.apiUrl}/${id}/status`, { status });
+  updateStatus(id: number, status: OrderStatus): Observable<Order> {
+    return this.http
+      .patch<ApiResponse<Order>>(`${this.apiUrl}/${id}/status`, { status })
+      .pipe(map(({ data }) => data));
   }
 }

@@ -1,8 +1,9 @@
 # Integração com o Angular
 
-## O que muda em relação ao frontend atual
+As telas de login, clientes, produtos e pedidos já usam este contrato. Ainda não há tela para painel,
+usuários, perfil, cadastro e recuperação de senha.
 
-As telas atuais **não funcionam** com esta versão até estes ajustes:
+## O que mudou em relação à primeira versão da API
 
 | Antes                                               | Agora                                                                      |
 | --------------------------------------------------- | -------------------------------------------------------------------------- |
