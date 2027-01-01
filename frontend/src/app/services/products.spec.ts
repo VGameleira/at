@@ -1,20 +1,29 @@
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { of } from 'rxjs';
-import { ProductsService, Product } from './products';
+import { ProductsService } from './products';
 
 describe('ProductsService', () => {
-  it('should fetch the product list from the backend', () => {
-    const expected: Product[] = [{ id: 1, name: 'Teclado', price: 200, isActive: true }];
-    const httpMock = {
-      get: vi.fn().mockReturnValue(of(expected)),
-    } as any;
+  const product = { id: 1, name: 'Teclado', price: 200, description: null, isActive: true };
 
-    const service = new ProductsService(httpMock);
-    const result = service.getProducts();
+  it('should fetch only active products when asked', async () => {
+    const page = { data: [product], meta: { total: 1, perPage: 10, currentPage: 1, lastPage: 1 } };
+    const get = vi.fn().mockReturnValue(of(page));
+    const service = new ProductsService({ get } as unknown as HttpClient);
 
-    expect(httpMock.get).toHaveBeenCalledWith('http://localhost:3333/api/v1/products');
-    result.subscribe((products) => {
-      expect(products).toEqual(expected);
+    expect(await firstValueFrom(service.getProducts({ status: 'active' }))).toEqual(page);
+    expect(get).toHaveBeenCalledWith('http://localhost:3333/api/v1/products', {
+      params: { status: 'active' },
+    });
+  });
+
+  it('should unwrap the product after changing its status', async () => {
+    const patch = vi.fn().mockReturnValue(of({ data: product }));
+    const service = new ProductsService({ patch } as unknown as HttpClient);
+
+    expect(await firstValueFrom(service.updateStatus(1, true))).toEqual(product);
+    expect(patch).toHaveBeenCalledWith('http://localhost:3333/api/v1/products/1/status', {
+      isActive: true,
     });
   });
 });

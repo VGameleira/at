@@ -1,37 +1,40 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-export interface Product {
-  id?: number;
-  name: string;
-  price: number;
-  isActive: boolean;
-}
+import { Observable, map } from 'rxjs';
+import { API_URL, ApiResponse, Page } from '../models/api';
+import { Product, ProductPayload } from '../models/product';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductsService {
-  private readonly apiUrl = 'http://localhost:3333/api/v1/products';
+  private readonly apiUrl = `${API_URL}/products`;
 
   constructor(private readonly http: HttpClient) {}
 
-  getProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.apiUrl);
+  getProducts(
+    params: { page?: number; limit?: number; search?: string; status?: 'active' | 'inactive' } = {},
+  ): Observable<Page<Product>> {
+    return this.http.get<Page<Product>>(this.apiUrl, { params });
   }
 
-  createProduct(product: Omit<Product, 'id'>): Observable<Product> {
-    return this.http.post<Product>(this.apiUrl, product);
+  createProduct(product: ProductPayload): Observable<Product> {
+    return this.http.post<ApiResponse<Product>>(this.apiUrl, product).pipe(map(({ data }) => data));
   }
 
-  updateProduct(product: Product): Observable<Product> {
-    return this.http.put<Product>(`${this.apiUrl}/${product.id}`, product);
+  updateProduct(id: number, product: ProductPayload): Observable<Product> {
+    return this.http
+      .put<ApiResponse<Product>>(`${this.apiUrl}/${id}`, product)
+      .pipe(map(({ data }) => data));
   }
 
-  updateStatus(productId: number, isActive: boolean): Observable<Product> {
-    return this.http.patch<Product>(`${this.apiUrl}/${productId}/status`, {
-      isActive,
-    });
+  updateStatus(id: number, isActive: boolean): Observable<Product> {
+    return this.http
+      .patch<ApiResponse<Product>>(`${this.apiUrl}/${id}/status`, { isActive })
+      .pipe(map(({ data }) => data));
+  }
+
+  archiveProduct(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

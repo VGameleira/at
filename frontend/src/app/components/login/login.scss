@@ -1,0 +1,53 @@
+.login-card {
+  max-width: 360px;
+  margin: 1.5rem auto 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  color: #111827;
+}
+
+form,
+label {
+  display: grid;
+  gap: 1rem;
+}
+
+label {
+  gap: 0.4rem;
+  color: #374151;
+  font-weight: 600;
+}
+
+input {
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  font-size: 1rem;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: white;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.message {
+  margin: 1rem 0 0;
+  color: #111827;
+  font-weight: 600;
+}

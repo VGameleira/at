@@ -12,17 +12,16 @@
 | 8    | Paginação e respostas          | Concluída | Parâmetros inválidos e formato de erro testados                                    |
 | 9    | Testes                         | Concluída | 112 testes passando no Node 24                                                     |
 | 10   | OpenAPI                        | Concluída | Validada com Redocly; Swagger UI aberto em navegador                               |
-| 11   | Docker, CI e ambiente          | Parcial   | Passos do CI executados localmente; **imagem Docker e workflow ainda não executados** |
+| 11   | Docker, CI e ambiente          | Parcial   | Workflow executado com sucesso no GitHub Actions; **imagem Docker ainda não construída** |
 | 12   | Validação e guia do Angular    | Concluída | Build de produção exercitado por HTTP a partir de uma cópia limpa                  |
 
 ## Pendente
 
 - **Docker**: o ambiente de desenvolvimento usado não tinha o serviço do Docker. O `Dockerfile` e o
   `docker-compose.yml` não foram construídos. Os comandos que eles executam foram testados fora do contêiner.
-- **GitHub Actions**: o workflow só roda após o envio ao GitHub.
 - **Email**: o envio foi verificado com um servidor SMTP local, sem autenticação. Falta testar com o
   provedor que será usado.
-- **Frontend**: precisa ser adaptado, conforme [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md).
+- **Frontend**: faltam telas para painel, usuários, perfil, cadastro e recuperação de senha.
 
 ## Limitações aceitas
 
